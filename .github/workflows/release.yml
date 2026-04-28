@@ -65,6 +65,8 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
+      - run: bun install --frozen-lockfile
+
       - name: Build
         run: bun build --compile --target=${{ matrix.bun_target }} src/index.ts --outfile hr${{ matrix.target_os == 'windows' && '.exe' || '' }}
         shell: bash
