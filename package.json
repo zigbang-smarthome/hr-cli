@@ -1,0 +1,31 @@
+{
+  "name": "@zigbang-smarthome/hr-cli",
+  "description": "CLI for HR systems — Greeting HR (app.greetinghr.com) and beyond",
+  "module": "src/index.ts",
+  "type": "module",
+  "bin": {
+    "hr": "bin/hr.mjs"
+  },
+  "files": [
+    "bin"
+  ],
+  "scripts": {
+    "postinstall": "node bin/install.js",
+    "dev": "bun run src/index.ts",
+    "build": "bun build --compile --outfile=dist/hr src/index.ts"
+  },
+  "dependencies": {
+    "citty": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zigbang-smarthome/hr-cli"
+  }
+}
