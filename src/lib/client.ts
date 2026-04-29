@@ -18,8 +18,11 @@ export interface RequestOptions {
   query?: Record<string, string | number | boolean | undefined>;
   body?: unknown;
   openingId?: number;
+  applicantId?: number | string;
   /** Override workspace from credentials if needed */
   workspaceId?: number;
+  /** Extra headers merged on top of defaults (e.g. X-Api-Version) */
+  headers?: Record<string, string>;
 }
 
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
@@ -48,7 +51,9 @@ export async function api<T = unknown>(
     "X-Greeting-Workspace-Id": String(opts.workspaceId ?? creds.workspaceId),
   };
   if (opts.openingId) headers["X-Greeting-Opening-Id"] = String(opts.openingId);
+  if (opts.applicantId !== undefined) headers["X-Greeting-Applicant-Id"] = String(opts.applicantId);
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  if (opts.headers) Object.assign(headers, opts.headers);
 
   const res = await fetch(buildUrl(path, opts.query), {
     method: opts.method ?? "GET",
