@@ -4,24 +4,7 @@ import { api } from "../../../lib/client.ts";
 import { handleError } from "../../../lib/errors.ts";
 import { jsonOut } from "../../../lib/output.ts";
 import { resolveOpeningId } from "../../../lib/resolver.ts";
-
-const SCORE_ALIASES: Record<string, number> = {
-  "매우적합": 100, "매우 적합": 100, "perfect": 100, "highly-suitable": 100,
-  "적합": 75, "strong": 75, "suitable": 75,
-  "보통": 50, "ok": 50, "average": 50, "neutral": 50,
-  "부적합": 25, "weak": 25, "unsuitable": 25,
-  "매우부적합": 0, "매우 부적합": 0, "reject": 0, "highly-unsuitable": 0,
-};
-
-function parseScore(raw: string | undefined): number | null {
-  if (raw === undefined || raw === "") return null;
-  const s = raw.trim().toLowerCase();
-  if (SCORE_ALIASES[s] !== undefined) return SCORE_ALIASES[s]!;
-  if (SCORE_ALIASES[raw.trim()] !== undefined) return SCORE_ALIASES[raw.trim()]!;
-  const n = Number(raw);
-  if (Number.isFinite(n)) return n;
-  throw new Error(`Cannot parse score "${raw}". Use 0-100 or one of: 매우적합|적합|보통|부적합|매우부적합 (or perfect|strong|ok|weak|reject)`);
-}
+import { parseScore } from "../../../lib/score.ts";
 
 interface ProcessEval {
   currentProcess: boolean;
