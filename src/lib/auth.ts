@@ -100,7 +100,7 @@ export async function login(input: LoginInput = {}): Promise<GreetingCredentials
       Origin: "https://app.greetinghr.com",
       Referer: "https://app.greetinghr.com/",
     },
-    body: JSON.stringify({ email, platform: "WEB", password: md5(password) }),
+    body: JSON.stringify({ email, platform: "MOBILE", password: md5(password) }),
   });
 
   if (!res.ok) {
