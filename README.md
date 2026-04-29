@@ -46,15 +46,24 @@ hr
     ├── opening
     │   ├── list [--status ALL|OPEN|CLOSED] [--page-size]
     │   ├── show <id>                                              opening abstract-info
-    │   └── processes <id>                                         hiring stages (지원 접수 / 코딩테스트 / ...)
+    │   ├── processes <id>                                         hiring stages (지원 접수 / 코딩테스트 / ...)
+    │   └── tags <id>                                              tags defined on the opening
     └── applicant
         ├── list [--opening] [--since YYYY-MM-DD] [--status] [--process-id]
         │                                                          also populates the local opening-cache
         ├── show <id> [--opening <id>] [--minimal]                 detail + tags + memos + evals + meetings + docs (JSON)
         ├── view <id> [--opening <id>]                             open in default browser
         ├── documents <id> [--opening <id>] [--download <dir>]     list / download resume PDFs
-        ├── notes <id> [--opening <id>]                            internal notes (memos)
-        └── evaluations <id> [--opening <id>]                      per-process scores / comments
+        ├── notes <id> [--opening <id>]                            list internal notes (memos)
+        ├── note-add <id> [--message <text> | --file <path>|-]     add an internal note (memo)
+        ├── note-remove <id> <memoId>                              delete an internal note
+        ├── evaluations <id> [--opening <id>]                      list per-process scores / comments
+        ├── eval-add <id> --score <s> --comment <c> [--private]    submit an evaluation (current-process default)
+        ├── eval-update <id> <contentId> --score <s> --comment <c> update an existing evaluation
+        ├── eval-delete <id> <contentId> --reason <r>              delete an evaluation (with reason)
+        ├── tags <id> [--opening <id>]                             tags attached to the applicant
+        ├── tag-add <id> <name> [<name>...]                        attach tags (auto-creates new ones)
+        └── tag-remove <id> <tagId>                                detach a tag by id
 ```
 
 `--opening` is **always optional** for applicant subcommands. When omitted, the CLI looks up the opening from a local cache at `~/.config/greeting/cache.json` (populated by `applicant list`). Cache miss falls back to scanning openings — first one that returns a 200 wins.
@@ -70,7 +79,29 @@ hr greeting applicant show 7469555
 hr greeting applicant view 7469555
 hr greeting applicant documents 7469555 --download ./resumes
 hr greeting applicant notes 7469555
+
+# 3. Evaluation writes (current process auto-resolved)
+hr greeting applicant eval-add 7469555 --score 매우적합 --comment "1차 18/20 — 핵심 evidence 한 줄"
+hr greeting applicant evaluations 7469555                  # find contentId
+hr greeting applicant eval-update 7469555 <contentId> --score 적합 --comment "수정"
+hr greeting applicant eval-delete 7469555 <contentId> --reason "오등록"
+
+# Score values:
+#   STEP5 (default for new openings): 100 매우적합 | 75 적합 | 50 보통 | 25 부적합 | 0 매우부적합
+#   --score accepts numeric (100/75/...) or aliases (매우적합/적합/...) or English (perfect/strong/ok/weak/reject)
+# Comment: plain text only (no markdown rendering), 50,000 char max.
+
+# 4. Tag / memo writes (require manager permission on the opening)
+hr greeting applicant tag-add 7469555 서류-합격-yg
+hr greeting applicant tags 7469555                         # find tagId
+hr greeting applicant tag-remove 7469555 <tagId>
+
+hr greeting applicant note-add 7469555 --message "1차 스크리닝 18/20"
+echo "longer body…" | hr greeting applicant note-add 7469555 --file -
+hr greeting applicant note-remove 7469555 <memoId>
 ```
+
+> **Note:** `tag-add` / `tag-remove` need manager permission (`isManager: true` on the opening). Note and eval writes only need joined access. A 403 *지원서 기본 정보 관리 권한이 없습니다* means your account is joined but not a manager — ask the HR admin to upgrade.
 
 ## Notes
 
