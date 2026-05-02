@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { defineCommand, runMain } from "citty";
 import { greetingCommand } from "./commands/greeting/index.ts";
+import { checkForUpdate } from "./lib/update-check.ts";
 
 const main = defineCommand({
   meta: {
@@ -12,4 +13,5 @@ const main = defineCommand({
   },
 });
 
+await checkForUpdate();
 runMain(main);
