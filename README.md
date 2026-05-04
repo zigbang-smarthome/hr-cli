@@ -1,6 +1,6 @@
 # hr-cli
 
-CLI for HR systems. Currently supports **Greeting HR** (`app.greetinghr.com`); structured to grow with additional providers as subcommands under the same `hr` binary.
+CLI for HR systems. Supports **Greeting HR** (`app.greetinghr.com`) and **goorm** (`<tenant>.goorm.io` coding-test platform); structured to grow with additional providers as subcommands under the same `hr` binary.
 
 ## Install
 
@@ -103,9 +103,54 @@ hr greeting applicant note-remove 7469555 <memoId>
 
 > **Note:** `tag-add` / `tag-remove` need manager permission (`isManager: true` on the opening). Note and eval writes only need joined access. A 403 *지원서 기본 정보 관리 권한이 없습니다* means your account is joined but not a manager — ask the HR admin to upgrade.
 
+## Auth (goorm)
+
+Google OAuth via Playwright. The CLI launches a headed Chromium window; you sign in with Google, and on landing back at `/manage/my` the cookies are captured and stored at `~/.config/goorm/credentials.json` (mode 0600). Subsequent requests use those cookies via plain `fetch`.
+
+```sh
+hr goorm auth login                                                 # opens Chromium for the default channel (zigbang)
+hr goorm auth login --channel <slug>                                # other goorm tenant
+hr goorm auth status
+hr goorm auth logout
+```
+
+Playwright is a peer-style dev dep — install it once if missing:
+
+```sh
+bun add playwright && bunx playwright install chromium
+```
+
+The `goormaccounts.sid` JWT is good for ~30 days; the CLI prints a warning when fewer than 3 days remain.
+
+## Commands (goorm)
+
+```
+hr goorm                                                            goorm.io 코딩테스트 (zigbang.goorm.io)
+├── auth
+│   ├── login [--channel zigbang] [--timeout 600]                   Google OAuth via headed Chromium
+│   ├── logout                                                      remove ~/.config/goorm/credentials.json
+│   └── status                                                      stored credentials state + JWT expiry
+├── lecture
+│   ├── list                                                        GET /api/lecture/assessment
+│   └── show <index|sequence>                                       GET /api/lecture/<index> (full JSON)
+└── student
+    └── list <index|sequence>                                       GET /api/lecture/<index>/students
+```
+
+Lecture identifiers: pass either the `sequence` (URL number, e.g. `54904`) or the `index` (`lec_xxx`). The CLI resolves sequence → index automatically by hitting `/api/lecture/assessment` first.
+
+```sh
+hr goorm lecture list
+hr goorm student list 54904                                         # by sequence
+hr goorm student list lec_FRhmn_1740557398622                       # by index
+hr goorm lecture show 54904 | jq '.subject, .student_count'
+```
+
 ## Notes
 
-- API base: `https://api.greetinghr.com`
-- Auth header: `Authorization: <token>` (no `Bearer ` prefix)
-- Required headers per request: `X-Greeting-Workspace-Id`, `X-Greeting-Opening-Id` (when scoped to opening)
+- Greeting API base: `https://api.greetinghr.com`
+- Greeting auth header: `Authorization: <token>` (no `Bearer ` prefix)
+- Greeting required headers per request: `X-Greeting-Workspace-Id`, `X-Greeting-Opening-Id` (when scoped to opening)
+- Goorm API base: `https://<channel>.goorm.io`
+- Goorm auth: `Cookie:` header with the captured browser cookies (Google OAuth session)
 - Endpoints reverse-engineered from the SPA; not officially supported by Greeting HR
