@@ -133,8 +133,13 @@ hr goorm                                                            goorm.io 코
 ├── lecture
 │   ├── list                                                        GET /api/lecture/assessment
 │   └── show <index|sequence>                                       GET /api/lecture/<index> (full JSON)
-└── student
-    └── list <index|sequence>                                       GET /api/lecture/<index>/students
+├── student
+│   └── list <index|sequence>                                       GET /api/lecture/<index>/students
+├── exam
+│   ├── list <index|sequence> [--limit 100] [--page 0]              GET /api/lecture/<index>/admin/exam-list (per-exam metadata)
+│   └── stats <index|sequence>                                      GET /api/exam/staticsdata (submit_rate, avg_score)
+└── message
+    └── templates [--show <id>]                                     GET /api/message/template/list
 ```
 
 Lecture identifiers: pass either the `sequence` (URL number, e.g. `54904`) or the `index` (`lec_xxx`). The CLI resolves sequence → index automatically by hitting `/api/lecture/assessment` first.
@@ -144,7 +149,16 @@ hr goorm lecture list
 hr goorm student list 54904                                         # by sequence
 hr goorm student list lec_FRhmn_1740557398622                       # by index
 hr goorm lecture show 54904 | jq '.subject, .student_count'
+
+hr goorm exam list 54904                                            # 시험 목록 (제목, 그룹, 작성자, 제한시간)
+hr goorm exam stats 54904                                           # 제출률 / 평균점수
+hr goorm message templates                                          # 코테 발송 템플릿
+hr goorm message templates --show <template-id>                     # 본문 출력 (HTML)
 ```
+
+**Not yet implemented** (require UI-click reverse engineering):
+- per-student exam result / submission detail
+- POST invite / send 코테 (template + recipient list)
 
 ## Notes
 
