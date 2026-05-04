@@ -104,6 +104,23 @@ export interface GoormExamStats {
   avg_score: number;
 }
 
+export interface GoormGroupStudent {
+  _id: string;
+  role: string;
+  user_id: string;
+}
+
+export interface GoormGroupSummary {
+  _id: string;
+  index: string;
+  name: string;
+  lecture_index: string;
+  student_count: number;
+  educator_count: number;
+  students: GoormGroupStudent[];
+  educators: GoormGroupStudent[];
+}
+
 export interface GoormMessageTemplate {
   _id: string;
   name: string;

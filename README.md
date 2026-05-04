@@ -138,6 +138,8 @@ hr goorm                                                            goorm.io 코
 ├── exam
 │   ├── list <index|sequence> [--limit 100] [--page 0]              GET /api/lecture/<index>/admin/exam-list (per-exam metadata)
 │   └── stats <index|sequence>                                      GET /api/exam/staticsdata (submit_rate, avg_score)
+├── group
+│   └── list <index|sequence>                                       GET /api/lecture/<index>/groups (Frontend/Backend Engineer 등)
 └── message
     └── templates [--show <id>]                                     GET /api/message/template/list
 ```
@@ -152,13 +154,16 @@ hr goorm lecture show 54904 | jq '.subject, .student_count'
 
 hr goorm exam list 54904                                            # 시험 목록 (제목, 그룹, 작성자, 제한시간)
 hr goorm exam stats 54904                                           # 제출률 / 평균점수
+hr goorm group list 54904                                           # 그룹별 학생 분포
 hr goorm message templates                                          # 코테 발송 템플릿
 hr goorm message templates --show <template-id>                     # 본문 출력 (HTML)
 ```
 
-**Not yet implemented** (require UI-click reverse engineering):
-- per-student exam result / submission detail
-- POST invite / send 코테 (template + recipient list)
+**Owner-only features** (not exposed to `educator` role like yg's account):
+- POST 코테 발송 / invite (button hidden in UI for non-owners)
+- per-student exam result / submission (`/api/exam/result/<exam>` returns `false` for non-owners)
+
+For Smarthome's flow, send-out is handled by the lecture owner (e.g. 장혜연) via the goorm web UI; yg's CLI usage is read-only on stats/groups/templates.
 
 ## Notes
 

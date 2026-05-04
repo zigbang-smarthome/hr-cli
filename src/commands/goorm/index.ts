@@ -3,6 +3,7 @@ import { authCommand } from "./auth/index.ts";
 import { lectureCommand } from "./lecture/index.ts";
 import { studentCommand } from "./student/index.ts";
 import { examCommand } from "./exam/index.ts";
+import { groupCommand } from "./group/index.ts";
 import { messageCommand } from "./message/index.ts";
 
 export const goormCommand = defineCommand({
@@ -15,6 +16,7 @@ export const goormCommand = defineCommand({
     lecture: lectureCommand,
     student: studentCommand,
     exam: examCommand,
+    group: groupCommand,
     message: messageCommand,
   },
 });
